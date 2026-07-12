@@ -1,0 +1,21 @@
+{
+  "name": "isilim-app",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+ "build": {
+    "appId": "com.isilim.app",
+    "win": {
+      "target": "dir",
+      "sign": false,
+      "verifyUpdateCodeSignature": false,
+      "publisherName": null
+    }
+  },  "devDependencies": {
+    "electron": "33.0.0",
+    "electron-builder": "25.0.0"
+  }
+}

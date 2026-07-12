@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Işılım - Romantik Şaheser</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Cinzel Decorative', serif;
+            background: linear-gradient(135deg, #2b0015 0%, #15001a 50%, #07000f 100%);
+        }
+
+        #login-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50; 
+            background: #0a0310; 
+            transition: opacity 1s ease-in-out;
+        }
+
+        .login-box {
+            text-align: center;
+            color: #FFB6C1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .login-box p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(255, 105, 180, 0.6);
+        }
+
+        .login-box input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid rgba(255, 182, 193, 0.4);
+            color: #fff;
+            font-size: 2.5rem;
+            font-family: 'Cinzel Decorative', serif;
+            text-align: center;
+            width: 250px;
+            padding-bottom: 10px;
+            outline: none;
+            transition: all 0.4s ease;
+            letter-spacing: 5px;
+        }
+
+        .login-box input:focus {
+            border-bottom: 2px solid #FFB6C1;
+            box-shadow: 0 15px 15px -15px rgba(255, 105, 180, 0.7);
+        }
+
+        .login-box input::placeholder {
+            color: rgba(255, 182, 193, 0.2);
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        #reveal-btn {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 35px;
+            background: rgba(255, 182, 193, 0.05); 
+            border: 1px solid rgba(255, 182, 193, 0.4);
+            border-radius: 30px;
+            color: #FFB6C1;
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.4s ease, opacity 2s ease;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.2);
+            opacity: 0; 
+            display: none; 
+        }
+
+        #reveal-btn:hover {
+            background: rgba(255, 182, 193, 0.2);
+            box-shadow: 0 0 25px rgba(255, 105, 180, 0.6);
+            color: #fff;
+        }
+
+        #secret-message {
+            position: absolute;
+            top: 70%; 
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #FFB6C1; 
+            font-size: 2.2rem;
+            letter-spacing: 3px;
+            text-align: center;
+            opacity: 0; 
+            transition: opacity 2.5s ease-in-out; 
+            z-index: 9;
+            pointer-events: none;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+            width: 100%;
+        }
+
+        #heart-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .heart-bubble {
+            position: absolute;
+            background-color: transparent;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='rgba(255, 182, 193, 0.15)' stroke='rgba(255, 105, 180, 0.6)' stroke-width='1.5'%3e%3cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3e%3c/svg%3e");
+            background-size: cover;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) translateX(0) scale(0.5) rotate(-15deg); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) translateX(50px) scale(1.5) rotate(30deg); opacity: 0; }
+        }
+
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <p>Bizi anlatan o tarihi gir...</p>
+            <input type="text" id="magic-code" placeholder="GG.AA.YY" autocomplete="off" autofocus>
+        </div>
+    </div>
+    
+    <button id="reveal-btn">Kalbe Dokun</button>
+    <div id="secret-message">seni çok seviyorum göz bebeğim</div>
+
+    <div id="heart-container"></div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        // --- 1. KURŞUN GEÇİRMEZ ŞİFRE DOĞRULAMA MOTORU ---
+        const loginScreen = document.getElementById('login-screen');
+        const codeInput = document.getElementById('magic-code');
+        const targetCode = "31.08.25"; 
+
+        window.onload = () => { codeInput.focus(); };
+
+        // Şifreyi kontrol eden ana fonksiyon
+        function checkPassword() {
+            // .trim() metodu kullanıcının yanlışlıkla koyduğu boşlukları temizler
+            if (codeInput.value.trim() === targetCode) {
+                codeInput.disabled = true; 
+                codeInput.style.color = '#FFD700'; 
+                codeInput.style.borderBottomColor = '#FFD700'; 
+                codeInput.style.textShadow = '0 0 20px #FFD700';
+
+                setTimeout(() => {
+                    loginScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loginScreen.style.display = 'none';
+                        createHearts(); 
+                        morphWord(); 
+                        animate();
+                    }, 1000); 
+                }, 500);
+            }
+        }
+
+        // Hem yazı yazıldıkça otomatik kontrol et, hem de Enter'a basıldığında kontrol et
+        codeInput.addEventListener('input', checkPassword);
+        codeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        // --- 2. DİĞER FONKSİYONLAR ---
+        const wordsToMorph = ["Benim", "Dünyam", "Işılım"]; 
+        let currentWordIndex = 0;
+
+        document.getElementById('reveal-btn').addEventListener('click', function() {
+            this.style.opacity = '0';
+            setTimeout(() => { this.style.display = 'none'; }, 400);
+            document.getElementById('secret-message').style.opacity = '1';
+        });
+
+        function createHearts() {
+            const container = document.getElementById('heart-container');
+            for (let i = 0; i < 40; i++) {
+                let heart = document.createElement('div');
+                heart.className = 'heart-bubble';
+                let size = Math.random() * 40 + 20; 
+                heart.style.width = size + 'px';
+                heart.style.height = size + 'px';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                heart.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        let particlesArray = [];
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const mouse = { x: null, y: null, radius: 120 }
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+        window.addEventListener('mouseout', () => { mouse.x = undefined; mouse.y = undefined; });
+
+        class Particle {
+            constructor(x, y) {
+                this.x = Math.random() * canvas.width; 
+                this.y = canvas.height + Math.random() * 200; 
+                this.baseX = x; 
+                this.baseY = y; 
+                this.size = Math.random() * 2.5 + 1; 
+                this.density = (Math.random() * 30) + 1; 
+                
+                const colors = ['#FFD700', '#FFA07A', '#FFB6C1', '#ffffff'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let force = (mouse.radius - distance) / mouse.radius;
+                
+                if (distance < mouse.radius) {
+                    this.x -= (dx / distance) * force * this.density; 
+                    this.y -= (dy / distance) * force * this.density;
+                } else {
+                    if (this.x !== this.baseX) { this.x -= (this.x - this.baseX) / 10; }
+                    if (this.y !== this.baseY) { this.y -= (this.y - this.baseY) / 10; }
+                }
+            }
+        }
+
+        function getCoordinatesForWord(word) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            let fontSize = canvas.width < 768 ? '20vw' : '12vw';
+            ctx.font = `bold ${fontSize} "Cinzel Decorative", Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(word, canvas.width / 2, canvas.height / 2 - 50);
+
+            const textData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+            let coords = [];
+            for (let y = 0, y2 = textData.height; y < y2; y += 4) { 
+                for (let x = 0, x2 = textData.width; x < x2; x += 4) {
+                    if (textData.data[(y * 4 * textData.width) + (x * 4) + 3] > 128) {
+                        coords.push({x: x, y: y});
+                    }
+                }
+            }
+            return coords;
+        }
+
+        function morphWord() {
+            if (currentWordIndex >= wordsToMorph.length) {
+                setTimeout(() => {
+                    const btn = document.getElementById('reveal-btn');
+                    btn.style.display = 'block';
+                    setTimeout(() => { btn.style.opacity = '1'; }, 50);
+                }, 800); 
+                return;
+            }
+
+            let newCoords = getCoordinatesForWord(wordsToMorph[currentWordIndex]);
+
+            if(newCoords.length === 0) {
+                setTimeout(morphWord, 200); 
+                return;
+            }
+
+            for(let i = 0; i < Math.max(particlesArray.length, newCoords.length); i++) {
+                if (newCoords[i]) {
+                    if (particlesArray[i]) {
+                        particlesArray[i].baseX = newCoords[i].x;
+                        particlesArray[i].baseY = newCoords[i].y;
+                    } else {
+                        particlesArray.push(new Particle(newCoords[i].x, newCoords[i].y));
+                    }
+                } else {
+                    if (particlesArray[i]) {
+                        particlesArray[i].baseX = Math.random() * canvas.width;
+                        particlesArray[i].baseY = canvas.height + 200; 
+                    }
+                }
+            }
+
+            currentWordIndex++;
+
+            if(currentWordIndex < wordsToMorph.length) {
+                setTimeout(morphWord, 2000); 
+            } else {
+                morphWord(); 
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].draw();
+                particlesArray[i].update();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', function() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if(currentWordIndex > 0 && currentWordIndex <= wordsToMorph.length) {
+                currentWordIndex--; 
+                morphWord();
+            }
+        });
+    </script>
+</body>
+</html>
